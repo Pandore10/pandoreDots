@@ -1,0 +1,106 @@
+import Quickshell
+import Quickshell.Io
+import QtQuick.Layouts
+import QtQuick
+
+PanelWindow {
+    id: bar
+
+    anchors {
+        left: true
+        right: true
+        top: true
+    }
+
+    margins {
+        bottom: -5
+    }
+
+    implicitHeight: centerIsland.implicitHeight
+    color: "transparent"
+
+    Island {
+        id: centerIsland
+
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        paddingX: 25
+        paddingY: 4
+
+        RowLayout {
+            spacing: 12
+
+            Workspaces {
+                Layout.alignment: Qt.AlignVCenter
+                outputName: bar.screen ? bar.screen.name : ""
+            }
+
+            Clock {
+                Layout.alignment: Qt.AlignVCenter
+            }
+
+            HardwareStatus {
+                Layout.alignment: Qt.AlignVCenter
+            }
+        }
+    }
+
+    Item {
+        id: leftIslandPeek
+
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.leftMargin: 12
+
+        width: Math.max(150, leftIsland.implicitWidth)
+        height: bar.implicitHeight
+
+        MouseArea {
+            id: leftPeekArea
+
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.NoButton
+        }
+
+        Island {
+            id: leftIsland
+
+            anchors.top: parent.top
+            anchors.left: parent.left
+            paddingX: 25
+            paddingY: 4
+
+            visible: mediaStatus.showingMedia
+            opacity: mediaStatus.revealProgress
+
+            MediaStatus {
+                id: mediaStatus
+                hoverPeek: leftPeekArea.containsMouse || mediaStatus.containsMouse
+            }
+        }
+    }
+
+    ControlPopup {
+        id: controlPopup
+
+        anchorItem: centerIsland
+        wallpaperDir: Quickshell.env("HOME") + "/Imagens/Wallpapers"
+    }
+
+    IpcHandler {
+        target: "controlCenter"
+
+        function toggle(): void {
+            controlPopup.isOpen = !controlPopup.isOpen;
+        }
+
+        function open(): void {
+            controlPopup.isOpen = true;
+        }
+
+        function close(): void {
+            controlPopup.isOpen = false;
+        }
+    }
+}
