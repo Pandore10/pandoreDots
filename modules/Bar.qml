@@ -30,6 +30,11 @@ PanelWindow {
         RowLayout {
             spacing: 12
 
+            PowerButton {
+
+                powerControl: powerControl
+            }
+
             Workspaces {
                 Layout.alignment: Qt.AlignVCenter
                 outputName: bar.screen ? bar.screen.name : ""
@@ -41,6 +46,11 @@ PanelWindow {
 
             HardwareStatus {
                 Layout.alignment: Qt.AlignVCenter
+            }
+
+            PackageUpdates {
+                Layout.alignment: Qt.AlignVCenter
+                fontSize: 17
             }
         }
     }
@@ -77,6 +87,18 @@ PanelWindow {
             MediaStatus {
                 id: mediaStatus
                 hoverPeek: leftPeekArea.containsMouse || mediaStatus.containsMouse
+            }
+        }
+    }
+
+    PowerControl {
+        id: powerControl
+
+        anchorItem: centerIsland
+        topOffset: 32
+        onIsOpenChanged: {
+            if (isOpen && typeof controlPopup !== "undefined") {
+                controlPopup.isOpen = false;
             }
         }
     }

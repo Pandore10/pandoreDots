@@ -7,7 +7,9 @@ Item {
     id: root
 
     property color activeColor: "#ffffff"
+    property color activeHoverColor: "#BBffffff"
     property color inactiveColor: "#797979"
+    property color inactiveHoverColor: "#BB797979"
     property color textColor: "#797979"
     property color dimTextColor: "#000000"
 
@@ -159,6 +161,7 @@ Item {
                 // Em ListModel, as roles (isFocused, isActive, wsId, wsIdx) viram propriedades diretas do delegate
                 readonly property bool focusedState: Boolean(model.isFocused)
                 readonly property bool activeState: Boolean(model.isActive)
+                readonly property bool hovered: workspacePillMouseArea.containsMouse
 
                 implicitHeight: root.pillHeight
                 Layout.preferredHeight: root.pillHeight
@@ -166,9 +169,7 @@ Item {
                 implicitWidth: Layout.preferredWidth
                 radius: height / 2
 
-                color: focusedState ? root.activeColor
-                     : activeState  ? Qt.lighter(root.inactiveColor, 1.35)
-                     : root.inactiveColor
+                color: focusedState ? hovered ? root.activeHoverColor : root.activeColor : hovered ? root.inactiveHoverColor : root.inactiveColor
 
                 Behavior on Layout.preferredWidth {
                     NumberAnimation {
@@ -185,6 +186,8 @@ Item {
                 }
 
                 MouseArea {
+                    id: workspacePillMouseArea
+
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
