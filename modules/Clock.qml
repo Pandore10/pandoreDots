@@ -19,6 +19,8 @@ Item {
     property bool fontBold: true
     property int animationDuration: 300
 
+    signal clicked()
+
     implicitHeight: contentRow.implicitHeight
     implicitWidth: contentRow.implicitWidth
 
@@ -75,5 +77,10 @@ Item {
         id: hoverArea
         anchors.fill: parent
         hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+
+        onClicked: {
+            root.clicked()
+        }
     }
 }

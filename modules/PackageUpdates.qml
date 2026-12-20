@@ -17,6 +17,8 @@ Item {
     property int pacmanUpdates: 0
     property int yayUpdates: 0
 
+    property string terminalCommand: Quickshell.env("TERMINAL") || "kitty"
+
     implicitHeight: contentRow.implicitHeight
     implicitWidth: contentRow.implicitWidth
 
@@ -25,6 +27,11 @@ Item {
             duration: animationDuration
             easing.type: Easing.OutCubic
         }
+    }
+
+    Process {
+        id: tapProc
+        running: false
     }
 
     Process {
@@ -74,6 +81,30 @@ Item {
         }
     }
 
+    function runInTerminal(command) {
+        if (!command || tapProc.running) return;
+
+        tapProc.command = [root.terminalCommand, "-e", "sh", "-c", command]
+        tapProc.running = true
+    }
+
+    function toHexByte(value) {
+        const clamped = Math.max(0, Math.min(255, Math.round(value)));
+        return clamped.toString(16).padStart(2, "0");
+    }
+
+    function warningColor(numUpdates, alphaHex = "ff") {
+        if (!numUpdates || numUpdates <= 0) return "#ffffff";
+
+        const ratio = Math.max(0, Math.min(1, numUpdates / 100));
+        const r = Math.round(225 + (234 - 225) * ratio);
+        const g = Math.round(161 * (1 - ratio));
+        const b = 0;
+
+        const cleanAlpha = String(alphaHex || "ff").replace("#", "").padStart(2, "0").slice(0, 2);
+        return "#" + cleanAlpha + toHexByte(r) + toHexByte(g) + toHexByte(b);
+    }
+
     Row {
         id: contentRow
 
@@ -86,18 +117,19 @@ Item {
             height: updateIcon.implicitHeight
             anchors.verticalCenter: parent.verticalCenter
             clip: true
-            implicitWidth: Math.round(updateIcon.implicitWidth * (1.0 - root.revealProgress))
+            implicitWidth: updateIcon.implicitWidth
         
             Text {
                 id: updateIcon
 
+                readonly property int mostUpdates: (root.yayUpdates >= root.pacmanUpdates) ? root.yayUpdates : root.pacmanUpdates
+
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                text: "󰚰"
-                color: root.color
-                font.pixelSize: root.fontSize
+                text: hovered ? "|" : "󰚰"
+                color: root.hovered ? "#ffffff" : warningColor(mostUpdates)
+                font.pixelSize: hovered ? 12 : root.fontSize
                 font.bold: root.fontBold
-                opacity: 1.0 - root.revealProgress
             }
         }
 
@@ -116,7 +148,7 @@ Item {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 text: "󰮯  " + root.pacmanUpdates
-                color: pacmanHover.hovered ? "#60ffffff" : root.color
+                color: warningColor(root.pacmanUpdates, pacmanHover.hovered ? "83" : "ff")
                 font.pixelSize: root.fontSize
                 font.bold: root.fontBold
                 opacity: root.revealProgress
@@ -131,7 +163,25 @@ Item {
             HoverHandler {
                 id: pacmanHover
             }
+
+            TapHandler {
+                enabled: root.revealProgress > 0.5
+                onTapped: {
+                    root.runInTerminal("sudo pacman -Syu");
+                }
+            }
         }
+        
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+
+            text: "|"
+            color: root.color
+            font.bold: root.fontBold
+            visible: hovered ? true : false
+            opacity: root.revealProgress
+        }
+
 
         Item {
             id: yayWrapper
@@ -148,7 +198,7 @@ Item {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 text: "  " + root.yayUpdates
-                color: yayHover.hovered ? "#60ffffff" : root.color
+                color: warningColor(root.yayUpdates, yayHover.hovered ? "83" : "ff")
                 font.pixelSize: root.fontSize
                 font.bold: root.fontBold
                 opacity: root.revealProgress
@@ -162,6 +212,13 @@ Item {
 
             HoverHandler {
                 id: yayHover
+            }
+
+            TapHandler {
+                enabled: root.revealProgress > 0.5
+                onTapped: {
+                    root.runInTerminal("yay -Syu");
+                }
             }
         }
     }

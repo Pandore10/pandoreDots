@@ -42,6 +42,10 @@ PanelWindow {
 
             Clock {
                 Layout.alignment: Qt.AlignVCenter
+
+                onClicked: {
+                    calendarPopup.isOpen = !calendarPopup.isOpen;
+                }
             }
 
             HardwareStatus {
@@ -97,8 +101,9 @@ PanelWindow {
         anchorItem: centerIsland
         topOffset: 32
         onIsOpenChanged: {
-            if (isOpen && typeof controlPopup !== "undefined") {
-                controlPopup.isOpen = false;
+            if (isOpen) {
+                if (typeof calendarPopup !== "undefined") calendarPopup.isOpen = false;
+                if (typeof controlPopup !== "undefined") controlPopup.isOpen = false;
             }
         }
     }
@@ -108,6 +113,25 @@ PanelWindow {
 
         anchorItem: centerIsland
         wallpaperDir: Quickshell.env("HOME") + "/Imagens/Wallpapers"
+        onIsOpenChanged: {
+            if (isOpen) {
+                if (typeof calendarPopup !== "undefined") calendarPopup.isOpen = false;
+                if (typeof powerControl !== "undefined") powerControl.isOpen = false;
+            }
+        }
+    }
+
+    Calendar {
+        id: calendarPopup
+
+        anchorItem: centerIsland
+        topOffset: 32
+        onIsOpenChanged: {
+            if (isOpen) {
+                if (typeof controlPopup !== "undefined") controlPopup.isOpen = false;
+                if (typeof powerControl !== "undefined") powerControl.isOpen = false; 
+            }
+        }
     }
 
     IpcHandler {
